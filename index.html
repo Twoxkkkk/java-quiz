@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Java Chat Quiz</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f6f1e9;background:#141619;--accent:#f17e4d;--muted:#a5aaad;--line:#363b40;--panel:#202428;--bubble:#282d32;--good:#92d9b2;--bad:#ffb5a2}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:clamp(0px,3vw,30px)}button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.shell{width:min(100%,800px);height:min(880px,calc(100dvh - 60px));min-height:360px;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 24px 80px #0006}.top{display:flex;gap:13px;align-items:center;padding:16px 22px;border-bottom:1px solid var(--line)}.avatar{display:grid;place-items:center;background:var(--accent);color:#17191c;border-radius:13px;width:44px;height:44px;font-weight:900;font-size:22px;flex:none}.title{font-size:17px;font-weight:750;letter-spacing:-.02em}.sub{font-size:12px;color:var(--muted);margin-top:3px}.counter{margin-left:auto;text-align:right;white-space:nowrap}.counter strong{font-size:15px}.counter span{display:block;font-size:11px;color:var(--muted);margin-top:3px}.progress{height:3px;background:#30363b;overflow:hidden;flex:none}.progress>div{height:100%;background:var(--accent);width:0;transition:width .25s ease}.chat{flex:1;min-height:0;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}.message{max-width:92%;padding:15px 17px;line-height:1.5;border-radius:4px 16px 16px 16px;background:var(--bubble);align-self:flex-start;overflow-wrap:anywhere}.message.user{background:#593626;align-self:flex-end;border-radius:16px 4px 16px 16px;color:#ffe9dc}.message.feedback{border-left:4px solid var(--good)}.message.feedback.wrong{border-color:var(--bad)}.label{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}.question{font-size:17px;font-weight:650}.message p{margin:0}.message p+p{margin-top:7px}.result{font-size:40px;font-weight:850;letter-spacing:-.06em;color:var(--accent)}pre{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:clamp(11px,2vw,14px);line-height:1.55;padding:13px;background:#17191c;color:#f3e7dc;overflow:auto;border:1px solid #3d4247;border-radius:10px;margin:12px 0 0;white-space:pre}.composer{flex:none;border-top:1px solid var(--line);padding:14px 20px 17px;background:#1b1e21}.hint{font-size:12px;color:var(--muted);margin:0 0 10px}.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}button.choice{display:flex;align-items:center;text-align:left;gap:10px;color:#f6f1e9;border:1px solid #41474d;background:#292e33;padding:11px 13px;border-radius:10px;min-width:0;transition:.15s;line-height:1.35;min-height:47px}.choice:hover{border-color:var(--accent);background:#39332e}.letter{font-weight:800;color:var(--accent);flex:none}.primary{width:100%;padding:14px 16px;border:0;border-radius:11px;background:var(--accent);color:#151719;font-weight:850;min-height:48px}.primary:hover{background:#ff9a72}.answer-correct{color:var(--good)}.answer-wrong{color:var(--bad)}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:540px){body{padding:0}.shell{height:100dvh;width:100%;border-radius:0;border:0}.top{padding:14px 15px}.chat{padding:16px 13px}.composer{padding:13px 13px max(13px,env(safe-area-inset-bottom))}.options{grid-template-columns:1fr}.message{max-width:100%;padding:12px}.question{font-size:16px}.choice{min-height:42px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="shell" aria-label="Java Chat Quiz">
+<header class="top">
+<div class="avatar" aria-hidden="true">{J}</div>
+<div><div class="title">Java Chat Quiz</div><div class="sub">Practice Java fundamentals</div></div>
+<div class="counter"><strong id="score">0 / 8</strong><span id="status">Ready to start</span></div>
+</header>
+<div class="progress" aria-hidden="true"><div id="bar"></div></div>
+<section id="chat" class="chat" role="log" aria-label="Quiz conversation" aria-live="polite"></section>
+<footer class="composer" id="composer"></footer>
+</main>
+<script>
+"use strict";
+const questions = [
+ {prompt:"What will this code print?",code:'int x = 5;\nSystem.out.println(x + 2);',choices:["5","7","52","Compilation error"],correct:1,why:"Both values are integers, so Java adds them: 5 + 2 = 7."},
+ {prompt:"What will the program print?",code:'System.out.println(10 / 3);',choices:["3.333...","4","3","Compilation error"],correct:2,why:"Both operands are integers. Integer division discards the fractional part."},
+ {prompt:"What will this code print?",code:'System.out.println("Java" + 2 + 3);',choices:["Java5","Java23","5Java","Compilation error"],correct:1,why:"The expression is evaluated left to right. After Java joins the string and 2, it appends 3."},
+ {prompt:"What is wrong with this line?",code:'int number = "42";',choices:["It is valid Java","The variable name is too long","A semicolon is missing","A String cannot be assigned to an int"],correct:3,why:"The quotation marks make 42 a String. An int variable requires an integer value."},
+ {prompt:"How many times will the loop print Hello?",code:'for (int i = 0; i < 3; i++) {\n    System.out.println("Hello");\n}',choices:["3 times","2 times","4 times","It never stops"],correct:0,why:"The loop runs when i is 0, 1 and 2. When i reaches 3, the condition becomes false."},
+ {prompt:"What will this code print?",code:'int[] numbers = {10, 20, 30};\nSystem.out.println(numbers[1]);',choices:["10","20","30","Runtime exception"],correct:1,why:"Java arrays start at index 0, so index 1 refers to the second element."},
+ {prompt:"What happens when this code runs?",code:'int[] a = {4, 8};\nSystem.out.println(a[2]);',choices:["Prints 8","Prints 0","Compilation error","Throws an exception"],correct:3,why:"The only valid indexes are 0 and 1. Accessing index 2 throws ArrayIndexOutOfBoundsException."},
+ {prompt:"Which message will appear?",code:'int age = 19;\nif (age >= 18) {\n    System.out.println("Adult");\n} else {\n    System.out.println("Minor");\n}',choices:["Minor","Adult","Both messages","Neither message"],correct:1,why:"The condition 19 >= 18 is true, so only the first branch runs."}
+];
+const chat=document.getElementById("chat");
+const composer=document.getElementById("composer");
+const scoreEl=document.getElementById("score");
+const statusEl=document.getElementById("status");
+const bar=document.getElementById("bar");
+let index=0,score=0,answering=false,finished=false;
+function el(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;}
+function message(kind,text){const node=el("article","message"+(kind?" "+kind:""));if(text!==undefined)node.append(el("p","",text));chat.append(node);return node;}
+function scrollDown(){requestAnimationFrame(()=>{chat.scrollTop=chat.scrollHeight;});}
+function showPrimary(text,handler){composer.replaceChildren();const b=el("button","primary",text);b.type="button";b.addEventListener("click",handler,{once:true});composer.append(b);return b;}
+function update(){scoreEl.textContent=score+" / "+questions.length;bar.style.width=((finished?questions.length:index+(answering?0:1))/questions.length*100)+"%";}
+function welcome(){index=0;score=0;answering=false;finished=false;chat.replaceChildren();scoreEl.textContent="0 / "+questions.length;statusEl.textContent="Ready to start";bar.style.width="0%";message("","Hi! I'm your Java quiz bot.");message("","You have 8 multiple-choice questions. Pick one answer for each. I’ll explain the result after every reply.");showPrimary("Start quiz",showQuestion);scrollDown();}
+function showQuestion(){answering=true;const q=questions[index];const m=message("");m.append(el("div","label","Question "+(index+1)+" of "+questions.length),el("p","question",q.prompt),el("pre","",q.code));statusEl.textContent="Question "+(index+1)+" of "+questions.length;update();
+ composer.replaceChildren(el("p","hint","Choose one answer"));
+ const options=el("div","options");q.choices.forEach((choice,i)=>{const b=el("button","choice");b.type="button";b.append(el("span","letter",String.fromCharCode(65+i)),el("span","",choice));b.addEventListener("click",()=>answer(i));options.append(b);});composer.append(options);scrollDown();}
+function answer(i){if(!answering||finished)return;answering=false;const q=questions[index],ok=i===q.correct;if(ok)score++;
+ message("user",String.fromCharCode(65+i)+". "+q.choices[i]);const feedback=message("feedback"+(ok?"":" wrong"));feedback.append(el("p",ok?"answer-correct":"answer-wrong",ok?"✓ Correct!":"✗ Correct answer: "+q.choices[q.correct]),el("p","",q.why));statusEl.textContent="Answered "+(index+1)+" of "+questions.length;update();
+ const b=showPrimary(index===questions.length-1?"Show results":"Next question",()=>{index++;if(index===questions.length)finish();else showQuestion();});b.focus();scrollDown();}
+function finish(){finished=true;answering=false;statusEl.textContent="Quiz complete";update();const m=message("");m.append(el("div","label","Final score"),el("div","result",score+" / "+questions.length),el("p","",score===questions.length?"Perfect score! Great work.":score>=6?"Great work! Keep practicing.":score>=4?"Good start. Try the quiz again to improve.":"Every mistake is a chance to learn. Give it another try."));showPrimary("Play again",welcome).focus();scrollDown();}
+welcome();
+</script>
+</body>
+</html>
